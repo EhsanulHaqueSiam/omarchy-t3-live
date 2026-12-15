@@ -328,7 +328,7 @@ Item {
       var v = data[key]
       // Environment|thread, or host|thread from before plans followed the
       // machine (adoptLegacyPlans moves those when any route reports it).
-      if (!/^[A-Za-z0-9_.@-]*\|[0-9a-fA-F-]{8,64}$/.test(key) || !v || typeof v !== "object") return
+      if (!/^[A-Za-z0-9_.@-]*\|(?:[a-z]{1,16}:){0,4}[0-9a-fA-F-]{8,64}$/.test(key) || !v || typeof v !== "object") return
       plan[key] = { resetAt: typeof v.resetAt === "number" ? v.resetAt : 0, ended: typeof v.ended === "number" ? v.ended : 0,
         resume: v.resume === true, snooze: v.snooze === true,
         dismissed: typeof v.dismissed === "number" ? v.dismissed : 0 }

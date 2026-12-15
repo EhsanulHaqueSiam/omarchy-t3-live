@@ -35,6 +35,17 @@ assert.equal(fin.since, 0)
 assert.ok(fin.ended > 0)
 for (const bad of ["not json", "", JSON.stringify({ env: "../x", threads: [] })]) assert.equal(M.parseLine(bad), null)
 
+// Threads started over MCP have prefixed hex ids; they are kept, while ids
+// that could reach the ssh line as anything but one word are still dropped.
+const mcpId = "mcp:launch:" + "3bfb5c61".repeat(8)
+const mcp = M.parseLine(JSON.stringify({ env, threads: [
+  { id: mcpId, state: "working", title: "mcp" },
+  { id: "mcp:launch:$(id)", state: "working", title: "evil" },
+  { id: "MCP;x:" + "3bfb5c61".repeat(8), state: "working", title: "evil" },
+  { id: "mcp launch:" + "3bfb5c61".repeat(8), state: "working", title: "evil" },
+] })).threads
+assert.deepEqual(mcp.map(t => t.id), [mcpId])
+
 // Merge in mobile's order: needs you (longest waiting first), failed, working
 // and starting (newest first), then done and stale.
 const t = (id, state, since, ended = 0) => ({ id, state, since, ended, title: id, step: null, pr: null })
