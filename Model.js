@@ -4,6 +4,9 @@
 // them under node.
 
 var UUID = /^[0-9a-fA-F-]{8,64}$/
+// Thread ids: a UUID, or a hex id behind word prefixes, as T3 gives threads
+// started over MCP ("mcp:launch:<hex>"). Colons are safe in the ssh line.
+var THREAD_ID = /^(?:[a-z]{1,16}:){0,4}[0-9a-fA-F-]{8,64}$/
 var HOST = /^[A-Za-z0-9_.@][A-Za-z0-9_.@-]*$/
 // The phases of T3's own mobile live notification, by our names:
 // starting, working (running), input, perm (approval), stale, done, failed,
@@ -38,7 +41,7 @@ function parseLine(line) {
   var threads = []
   for (var i = 0; i < data.threads.length && threads.length < 50; i++) {
     var t = data.threads[i]
-    if (!t || typeof t.id !== "string" || !UUID.test(t.id) || STATES.indexOf(t.state) === -1) continue
+    if (!t || typeof t.id !== "string" || !THREAD_ID.test(t.id) || STATES.indexOf(t.state) === -1) continue
     var step = Array.isArray(t.step) ? { type: clip(t.step[0], 40), detail: clip(t.step[1], 160) } : null
     var pr = t.pr && typeof t.pr === "object" && Number.isInteger(t.pr.n) && t.pr.n > 0
       ? { n: t.pr.n, state: clip(t.pr.state, 20), checks: clip(t.pr.checks, 20), review: clip(t.pr.review, 40) }
